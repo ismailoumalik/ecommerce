@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - AMAN PURE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; }
+        .login-container { background: white; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        .login-form { padding: 40px; }
+        .form-control { border-radius: 5px; }
+        .btn-login { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+        .btn-login:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+        .error { color: #dc3545; font-size: 0.9rem; margin-top: 5px; }
+        .success { color: #28a745; font-size: 0.9rem; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="login-container">
+                    <div class="login-form">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-shopping-bag fa-3x text-primary mb-3" style="display: block;"></i>
+                            <h2 class="fw-bold">Admin Login</h2>
+                            <p class="text-muted">AMAN PURE</p>
+                        </div>
+
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="admin@amanpure.com" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-login btn-lg w-100 text-white mb-3">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </button>
+                        </form>
+
+                        <div id="message"></div>
+
+                        <hr>
+                        <p class="text-center text-muted small">
+                            <strong>Demo Credentials:</strong><br>
+                            Email: admin@amanpure.com<br>
+                            Password: Admin@123456
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    window.addEventListener('load', function() {
+        console.log('%c🔐 LOGIN PAGE LOADED', 'color: blue; font-size: 16px; font-weight: bold;');
+        
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        
+        if (!loginForm) {
+            console.error('%c❌ FORM NOT FOUND!', 'color: red; font-size: 14px;');
+            return;
+        }
+        
+        console.log('%c✓ All elements found', 'color: green;');
+        
+        // Check URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlEmail = urlParams.get('email');
+        const urlPassword = urlParams.get('password');
+        
+        console.log('%c📍 URL Params:', 'color: purple;', { urlEmail, urlPassword });
+        
+        if (urlEmail) emailInput.value = decodeURIComponent(urlEmail);
+        if (urlPassword) passwordInput.value = decodeURIComponent(urlPassword);
+        
+        if (urlEmail && urlPassword) {
+            console.log('%c🚀 AUTO-SUBMIT in 500ms...', 'color: orange; font-weight: bold;');
+            setTimeout(() => {
+                loginForm.dispatchEvent(new Event('submit'));
+            }, 500);
+        }
+        
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('%c📋 FORM SUBMITTED', 'color: blue; font-weight: bold;');
+            
+            const messageDiv = document.getElementById('message');
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!email || !password) {
+                console.error('%c❌ Empty fields', 'color: red;');
+                messageDiv.innerHTML = '<div class="error">Email and password required</div>';
+                return;
+            }
+            
+            console.log('%c📤 Sending POST to /api/auth/login', 'color: cyan;', { email });
+            messageDiv.innerHTML = '<div class="text-info"><i class="fas fa-spinner fa-spin"></i> Processing...</div>';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                console.log('%c📥 Response received:', 'color: cyan;', response.status);
+                const result = await response.json();
+                console.log('%c✅ Response JSON:', 'color: green;', result);
+                
+                if (result.status === 'success' && result.data?.token) {
+                    console.log('%c🎉 SUCCESS! Saving token...', 'color: green; font-size: 16px; font-weight: bold;');
+                    localStorage.setItem('authToken', result.data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(result.data.user));
+                    messageDiv.innerHTML = '<div class="success">✓ Login successful! Redirecting...</div>';
+                    setTimeout(() => {
+                        console.log('%c➡️ Redirecting to /admin', 'color: green;');
+                        window.location.href = '/admin';
+                    }, 1000);
+                } else {
+                    const msg = result.message || 'Login failed';
+                    console.error('%c❌ Login failed:', 'color: red;', msg);
+                    messageDiv.innerHTML = '<div class="error">✗ ' + msg + '</div>';
+                }
+            } catch (error) {
+                console.error('%c💥 NETWORK ERROR:', 'color: red; font-weight: bold;', error.message);
+                messageDiv.innerHTML = '<div class="error">✗ Error: ' + error.message + '</div>';
+            }
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - ECOM Professional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #667eea; --secondary: #764ba2; }
+        body { background-color: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); }
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 60px 0; }
+        .cart-item { background: white; border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .cart-item img { max-width: 100px; height: 100px; object-fit: cover; border-radius: 5px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border: none; }
+        .btn-primary:hover { background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); }
+        .empty-cart { text-align: center; padding: 60px 20px; }
+        .empty-cart i { font-size: 5rem; color: #ddd; margin-bottom: 20px; }
+        .summary-card { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .summary-line { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .summary-line.total { border-top: 2px solid #ddd; padding-top: 15px; font-weight: bold; font-size: 1.2rem; color: var(--primary); }
+        .footer { background: #333; color: white; padding: 40px 0; margin-top: 60px; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🛍️ AMAN PURE</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/products">Products</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/cart"><i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-light text-primary rounded-pill ms-1 cart-count" style="display:none; font-size:0.75rem;">0</span></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="container">
+            <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+            <p class="lead">Review your items before checkout</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div id="cartItems"></div>
+                <div id="emptyCart" class="empty-cart" style="display: none;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p class="text-muted">Start shopping to add items to your cart</p>
+                    <a href="/products" class="btn btn-primary mt-3">Continue Shopping</a>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="col-lg-4">
+                <div class="summary-card mb-4" id="summaryCard" style="display: none;">
+                    <h4 class="mb-4">Order Summary</h4>
+                    <div class="summary-line">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Shipping:</span>
+                        <span>FREE</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Tax:</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                    <a href="/products" class="btn btn-outline-primary w-100 mt-2">Continue Shopping</a>
+                </div>
+
+                <div class="summary-card" id="orderFormCard" style="display: none;">
+                    <h4 class="mb-3">Passer la commande</h4>
+                    <form id="orderForm">
+                        <div class="mb-3">
+                            <label class="form-label">Adresse</label>
+                            <input type="text" class="form-control" id="shippingAddress" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ville</label>
+                                <input type="text" class="form-control" id="shippingCity" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Code Postal</label>
+                                <input type="text" class="form-control" id="shippingZip" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Pays</label>
+                            <input type="text" class="form-control" id="shippingCountry" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Méthode de paiement</label>
+                            <select class="form-select" id="paymentMethod">
+                                <option value="card">Carte bancaire</option>
+                                <option value="paypal">PayPal</option>
+                                <option value="cod">Paiement à la livraison</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes (optionnel)</label>
+                            <textarea class="form-control" id="orderNotes" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="submitOrderBtn">
+                            <i class="fas fa-receipt me-2"></i>Confirmer la commande
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>About Us</h5>
+                    <p>AMAN PURE - Professional e-commerce solution for modern businesses.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white-50">Home</a></li>
+                        <li><a href="/products" class="text-white-50">Products</a></li>
+                        <li><a href="/about" class="text-white-50">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact</h5>
+                    <p class="text-white-50">Email: info@amanpure.com</p>
+                    <p class="text-white-50">Phone: +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center text-white-50">
+                <p>&copy; 2025 AMAN PURE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    let authToken = localStorage.getItem('authToken');
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCart();
+        setupCartEventHandlers();
+    });
+
+    function handleUnauthorized() {
+        localStorage.removeItem('authToken');
+        window.location.href = '/login';
+    }
+
+    function refreshCartUI(snapshot = { items: [], total: 0 }) {
+        const items = snapshot.items || [];
+        const total = snapshot.total || 0;
+
+        if (items.length === 0) {
+            document.getElementById('emptyCart').style.display = 'block';
+            document.getElementById('summaryCard').style.display = 'none';
+            document.getElementById('orderFormCard').style.display = 'none';
+            document.getElementById('cartItems').innerHTML = '';
+            document.getElementById('subtotal').textContent = '$0.00';
+            document.getElementById('tax').textContent = '$0.00';
+            document.getElementById('total').textContent = '$0.00';
+        } else {
+            document.getElementById('emptyCart').style.display = 'none';
+            document.getElementById('summaryCard').style.display = 'block';
+            document.getElementById('orderFormCard').style.display = 'block';
+            renderCart(items, total);
+        }
+    }
+
+    async function loadCart() {
+        if (!authToken) {
+            window.location.href = '/login';
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/cart', {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+
+            if (response.status === 401) {
+                handleUnauthorized();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                refreshCartUI(result.data);
+            } else {
+                alert(result.message || 'Failed to load cart');
+            }
+        } catch (error) {
+            console.error('Error loading cart:', error);
+            alert('Failed to load cart');
+        }
+    }
+
+    function renderCart(items, total) {
+        let html = '';
+        items.forEach(item => {
+            html += `
+                <div class="cart-item">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <img src="${item.image || '/img/placeholder.png'}" alt="${item.name}">
+                        </div>
+                        <div class="col-md-4">
+                            <h5>${item.name}</h5>
+                            <p class="text-muted small">SKU: #${item.product_id}</p>
+                        </div>
+                        <div class="col-md-2">
+                            <p class="mb-0"><strong>$${parseFloat(item.price).toFixed(2)}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" min="1" value="${item.quantity}"
+                                   class="form-control form-control-sm cart-qty"
+                                   data-cart-id="${item.id}">
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <button class="btn btn-sm btn-danger remove-item" data-cart-id="${item.id}">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById('cartItems').innerHTML = html;
+
+        // Update summary
+        const tax = total * 0.1; // 10% tax
+        const grandTotal = total + tax;
+
+        document.getElementById('subtotal').textContent = '$' + parseFloat(total).toFixed(2);
+        document.getElementById('tax').textContent = '$' + parseFloat(tax).toFixed(2);
+        document.getElementById('total').textContent = '$' + parseFloat(grandTotal).toFixed(2);
+    }
+
+    function setupCartEventHandlers() {
+        const cartContainer = document.getElementById('cartItems');
+        if (!cartContainer) return;
+
+        // Délégation pour le changement de quantité
+        cartContainer.addEventListener('change', function(event) {
+            const input = event.target.closest('.cart-qty');
+            if (!input) return;
+
+            const cartId = input.getAttribute('data-cart-id');
+            let quantity = parseInt(input.value, 10);
+            if (!quantity || quantity < 1) {
+                quantity = 1;
+                input.value = 1;
+            }
+            updateQuantity(cartId, quantity);
+        });
+
+        // Délégation pour la suppression d'un item
+        cartContainer.addEventListener('click', function(event) {
+            const btn = event.target.closest('.remove-item');
+            if (!btn) return;
+
+            const cartId = btn.getAttribute('data-cart-id');
+            removeItem(cartId);
+        });
+    }
+
+    async function updateQuantity(cartId, quantity) {
+        try {
+            const response = await fetch('/api/cart/update', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ cartId, quantity: parseInt(quantity) })
+            });
+
+        if (response.status === 401) {
+                handleUnauthorized();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                refreshCartUI(result.data);
+            } else {
+                alert(result.message || 'Failed to update cart');
+            }
+        } catch (error) {
+            console.error('Error updating cart:', error);
+            alert('Failed to update cart');
+        }
+    }
+
+    async function removeItem(cartId) {
+        if (!confirm('Remove this item from cart?')) return;
+
+        try {
+            const response = await fetch(`/api/cart/${cartId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+
+        if (response.status === 401) {
+                handleUnauthorized();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                refreshCartUI(result.data);
+            } else {
+                alert(result.message || 'Failed to remove item');
+            }
+        } catch (error) {
+            console.error('Error removing item:', error);
+            alert('Failed to remove item');
+        }
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', placeOrder);
+
+    async function placeOrder(event) {
+        event.preventDefault();
+
+        if (!authToken) {
+            handleUnauthorized();
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitOrderBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement...';
+
+        const payload = {
+            shippingAddress: document.getElementById('shippingAddress').value.trim(),
+            shippingCity: document.getElementById('shippingCity').value.trim(),
+            shippingCountry: document.getElementById('shippingCountry').value.trim(),
+            shippingZip: document.getElementById('shippingZip').value.trim(),
+            paymentMethod: document.getElementById('paymentMethod').value,
+            notes: document.getElementById('orderNotes').value.trim(),
+        };
+
+        if (!payload.shippingAddress || !payload.shippingCity || !payload.shippingCountry || !payload.shippingZip) {
+            alert('Merci de remplir toutes les informations de livraison.');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-receipt me-2"></i>Confirmer la commande';
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`,
+                },
+                body: JSON.stringify(payload),
+            });
+
+            if (response.status === 401) {
+                handleUnauthorized();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                alert('Commande créée avec succès ! Numéro: ' + result.data.orderNumber);
+                document.getElementById('orderForm').reset();
+                refreshCartUI({ items: [], total: 0 });
+                loadCart();
+                window.location.href = '/my-orders';
+            } else {
+                alert(result.message || 'Échec de la création de commande');
+            }
+        } catch (error) {
+            console.error('Error placing order:', error);
+            alert('Impossible de créer la commande');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-receipt me-2"></i>Confirmer la commande';
+        }
+    }
+    </script>
+</body>
+</html>

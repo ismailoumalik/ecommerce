@@ -1,0 +1,201 @@
+================================================================================
+                  ECOM PROFESSIONAL - INSTALLATION GUIDE
+================================================================================
+
+📋 PRÉREQUIS
+================================================================================
+✓ Node.js 14+ (télécharger depuis https://nodejs.org/)
+✓ MySQL Server (inclus dans XAMPP)
+✓ npm (livré avec Node.js)
+
+
+🚀 DÉMARRAGE RAPIDE (3 ÉTAPES)
+================================================================================
+
+ÉTAPE 1 : INSTALLATION DES DÉPENDANCES
+---------------------------------------
+Ouvrir PowerShell/CMD et exécuter :
+
+    cd c:\xampp\htdocs\Ecom
+    npm install
+
+Attendre que l'installation se termine...
+
+
+ÉTAPE 2 : CONFIGURATION
+-----------------------
+1. Copier .env.example vers .env :
+    copy .env.example .env
+
+2. Éditer .env et modifier les paramètres MySQL si nécessaire :
+    - DB_HOST=localhost
+    - DB_USER=root
+    - DB_PASSWORD= (vide par défaut dans XAMPP)
+    - DB_NAME=ecom_db
+
+3. Sauvegarder le fichier
+
+
+ÉTAPE 3 : INITIALISER LA BASE DE DONNÉES
+-----------------------------------------
+Avant de démarrer le serveur, créer les tables :
+
+    npm run db:init
+
+Cela affichera :
+    ✓ Database 'ecom_db' created or already exists
+    ✓ Table "users" created
+    ✓ Table "products" created
+    ✓ Table "services" created
+    ✓ Table "contacts" created
+    ✓ Default admin user created
+    
+    Email: admin@ecom.local
+    Password: Admin@123456
+
+
+🎯 DÉMARRER LE SERVEUR
+================================================================================
+
+MODE DÉVELOPPEMENT (avec rechargement automatique)
+--------------------------------------------------
+    npm run dev
+
+MODE PRODUCTION
+---------------
+    npm start
+
+
+Le serveur se lancera et affichera :
+    ╔════════════════════════════════════╗
+    ║   🚀 ECOM PROFESSIONAL 🚀        ║
+    ║                                    ║
+    ║   Server is running on:            ║
+    ║   http://localhost:3000            ║
+    ║                                    ║
+    ╚════════════════════════════════════╝
+
+
+🌐 ACCÈS AU SITE
+================================================================================
+
+Site public:
+    http://localhost:3000
+
+Pages disponibles:
+    http://localhost:3000/                  (Accueil)
+    http://localhost:3000/about             (À propos)
+    http://localhost:3000/services          (Services)
+    http://localhost:3000/products          (Produits)
+    http://localhost:3000/contact           (Contact)
+
+Dashboard Admin:
+    http://localhost:3000/admin
+
+Connexion Admin:
+    Email: admin@ecom.local
+    Password: Admin@123456
+
+
+📚 DOCUMENTATION COMPLÈTE
+================================================================================
+
+Pour une documentation complète, consultez README.md
+
+
+🔑 CLÉS D'ACCÈS
+================================================================================
+
+Admin Default:
+    Email: admin@ecom.local
+    Mot de passe: Admin@123456
+
+API Base URL:
+    http://localhost:3000/api
+
+Exemples d'endpoints:
+    GET  /api/products           (Lister les produits)
+    GET  /api/services           (Lister les services)
+    POST /api/contacts           (Envoyer un message)
+
+
+⚙️ CONFIGURATION AVANCÉE
+================================================================================
+
+PORTS PERSONNALISÉS
+------------------
+Éditer .env et modifier PORT :
+    PORT=3001
+
+SÉCURITÉ
+--------
+Générer une nouvelle clé JWT secrète :
+    JWT_SECRET=votre_cle_super_securisee_longue
+
+UPLOADS D'IMAGES
+----------------
+Dossier de destination : public/uploads/
+Modifier le chemin dans .env :
+    UPLOAD_PATH=public/uploads
+
+
+🐛 DÉPANNAGE
+================================================================================
+
+ERREUR: Cannot find module 'express'
+Exécuter: npm install
+
+ERREUR: Cannot connect to MySQL
+- Vérifier que MySQL est démarré dans XAMPP
+- Vérifier les paramètres DB_ dans .env
+
+ERREUR: Port 3000 already in use
+- Changer le port dans .env
+- Ou tuer le processus: netstat -ano | findstr :3000
+
+ERREUR: npm not found
+- Node.js n'est pas installé
+- Télécharger depuis https://nodejs.org/
+
+
+📞 SUPPORT RAPIDE
+================================================================================
+
+1. Vérifier les logs dans la console
+2. Consulter README.md
+3. Vérifier l'état de MySQL (Services Windows)
+4. Redémarrer le serveur
+
+
+🎉 C'EST BON !
+================================================================================
+
+Votre site est prêt à fonctionner. Vous pouvez maintenant:
+
+✓ Naviguer sur le site public
+✓ Accéder au dashboard admin
+✓ Créer des produits et services
+✓ Gérer les utilisateurs
+✓ Consulter les messages de contact
+✓ Uploader des images
+
+
+📝 NOTES IMPORTANTES
+================================================================================
+
+- Les images sont automatiquement optimisées en WebP
+- Tous les mots de passe sont hashés avec bcryptjs
+- L'authentification utilise JWT
+- Les données sont sécurisées par défaut
+- Rate limiting activé (100 requêtes par 15 minutes)
+
+
+🚀 PRÊT À METTRE EN LIGNE ?
+================================================================================
+
+Voir la section "Déploiement" du README.md pour les instructions
+
+
+================================================================================
+                        BON DÉVELOPPEMENT! 🎉
+================================================================================

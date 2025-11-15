@@ -1,0 +1,328 @@
+╔═════════════════════════════════════════════════════════════════════════════╗
+║                          CHECKLIST DÉPLOIEMENT                             ║
+║                    ECOM PROFESSIONAL - Mise en Production                   ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+
+AVANT LE DÉPLOIEMENT - PHASE DE DÉVELOPPEMENT
+═════════════════════════════════════════════════════════════════════════════
+
+Configuration & Setup:
+  ☐ Copier .env.example vers .env
+  ☐ Modifier les paramètres MySQL dans .env
+  ☐ Générer une nouvelle clé JWT_SECRET longue et complexe
+  ☐ Définir NODE_ENV=development pour développement
+  ☐ npm install - installer toutes les dépendances
+  ☐ npm run db:init - initialiser la base de données
+
+Développement Local:
+  ☐ npm run dev - tester le serveur en mode développement
+  ☐ Vérifier que le site s'ouvre sur http://localhost:3000
+  ☐ Tester la connexion admin (admin@ecom.local / Admin@123456)
+  ☐ Tester la création de produits via le dashboard
+  ☐ Tester la création de services
+  ☐ Tester le formulaire de contact
+  ☐ Tester l'upload d'images
+
+Tests des Fonctionnalités:
+  ☐ Page d'accueil s'affiche correctement
+  ☐ Navigation fonctionne sur tous les liens
+  ☐ Page À propos s'affiche correctement
+  ☐ Page Services liste les services
+  ☐ Page Produits liste les produits avec pagination
+  ☐ Recherche de produits fonctionne
+  ☐ Filtrage par catégorie fonctionne
+  ☐ Page Contact affiche le formulaire
+  ☐ Formulaire contact envoie les messages
+  ☐ Dashboard admin est accessible (avec login)
+  ☐ Gestion des produits (create, read, update, delete)
+  ☐ Gestion des services (create, read, update, delete)
+  ☐ Gestion des utilisateurs (create, read, update, delete)
+  ☐ Consultation des messages de contact
+  ☐ Upload d'images fonctionne
+  ☐ Images sont optimisées en WebP
+
+Responsive Design:
+  ☐ Tester sur navigateur desktop
+  ☐ Tester sur tablette (768px)
+  ☐ Tester sur mobile (375px)
+  ☐ Vérifier que la navigation responsive fonctionne
+  ☐ Vérifier les images en responsive
+  ☐ Vérifier les formulaires en responsive
+
+Sécurité en Développement:
+  ☐ JWT_SECRET est défini et complexe
+  ☐ Les mots de passe sont bien hashés
+  ☐ Rate limiting est actif
+  ☐ CORS est configuré
+  ☐ Helmet headers sont actifs
+
+
+PHASE DE PRÉ-PRODUCTION
+═════════════════════════════════════════════════════════════════════════════
+
+Nettoyage du Code:
+  ☐ Supprimer les console.log() de debug
+  ☐ Supprimer les fichiers non utilisés
+  ☐ Supprimer les dépendances de développement du dist
+  ☐ Vérifier qu'il n'y a pas de TODO non finalisés
+  ☐ Vérifier qu'il n'y a pas de credentials en dur dans le code
+
+Configuration Production:
+  ☐ Éditer .env avec:
+      - NODE_ENV=production
+      - PORT=3000 (ou le port du serveur)
+      - JWT_SECRET=clé_super_secrète_longue
+      - DB_HOST=adresse_serveur_bd
+      - DB_PASSWORD=mot_de_passe_sécurisé
+      - URLs à jour
+  ☐ Créer une sauvegarde de la configuration
+  ☐ Vérifier les permissions des fichiers
+
+Base de Données Production:
+  ☐ Créer une nouvelle base MySQL pour la production
+  ☐ Créer un utilisateur MySQL dédié (pas root!)
+  ☐ Restreindre les droits (SELECT, INSERT, UPDATE, DELETE uniquement)
+  ☐ Tester la connexion avec les nouveaux identifiants
+  ☐ Sauvegarder la structure de la BD
+
+Serveur Web:
+  ☐ Node.js 14+ installé sur le serveur
+  ☐ npm installé sur le serveur
+  ☐ MySQL 5.7+ installé et démarré
+  ☐ Dossiers créés: /var/www/ecom (ou similaire)
+  ☐ Permissions de dossier correctes (775 pour uploads)
+
+Processus Node.js:
+  ☐ PM2 installé globally: npm install -g pm2
+  ☐ Script de démarrage PM2 créé:
+      pm2 start server.js --name "ecom" --env production
+  ☐ PM2 configuré pour démarrage auto:
+      pm2 startup
+      pm2 save
+  ☐ Monitoring PM2 activé:
+      pm2 logs ecom
+      pm2 monit
+
+Reverse Proxy:
+  ☐ Nginx ou Apache installé
+  ☐ Configuration du proxy vers Node (port 3000)
+  ☐ SSL/TLS configuré (Let's Encrypt recommandé)
+  ☐ Redirect HTTP vers HTTPS
+  ☐ Gestion des fichiers statiques par le proxy
+  ☐ Compression gzip activée
+  ☐ Cache headers configurés
+
+DNS & Domaine:
+  ☐ Domaine commandé
+  ☐ DNS pointant vers le serveur
+  ☐ Certificat SSL valide
+  ☐ CDN configuré (optionnel)
+
+
+PHASE DE DÉPLOIEMENT
+═════════════════════════════════════════════════════════════════════════════
+
+Préparation du Serveur:
+  ☐ SSH accès au serveur configuré
+  ☐ Firewall configuré (ports 80, 443, 3000 ouverts)
+  ☐ Utilisateur dédié créé (non root)
+  ☐ Dossier de l'app créé et configuré
+  ☐ Droits d'accès corrects
+
+Déploiement des Fichiers:
+  ☐ Cloner/copier le projet sur le serveur
+  ☐ .env configuré pour production
+  ☐ node_modules installé: npm install --production
+  ☐ Permissions de dossier correctes:
+      chmod 755 public/
+      chmod 755 public/uploads/
+      chmod 755 views/
+  ☐ Vérifier que les fichiers sensibles ne sont pas publics
+
+Initialisation Base de Données:
+  ☐ npm run db:init exécuté sur le serveur
+  ☐ Tables créées avec succès
+  ☐ Admin créé avec un mot de passe fort
+  ☐ Sauvegarde initiale de la BD
+
+Démarrage du Service:
+  ☐ PM2 start ecom
+  ☐ Vérifier que le service est actif: pm2 status
+  ☐ Vérifier les logs: pm2 logs ecom
+  ☐ Tester http://localhost:3000 sur le serveur
+  ☐ Tester via le domaine public
+
+
+POST-DÉPLOIEMENT - TESTS EN PRODUCTION
+═════════════════════════════════════════════════════════════════════════════
+
+Tests Fonctionnels:
+  ☐ Site accessible via le domaine public
+  ☐ HTTPS fonctionne correctement
+  ☐ Redirect HTTP → HTTPS actif
+  ☐ Page d'accueil charge correctement
+  ☐ Tous les liens de navigation fonctionnent
+  ☐ Images s'affichent correctement
+  ☐ Dashboard admin accessible
+  ☐ Connexion admin fonctionne
+  ☐ Créer un produit via admin
+  ☐ Créer un service via admin
+  ☐ Formulaire contact fonctionne
+  ☐ Upload d'images fonctionne
+  ☐ Recherche de produits fonctionne
+  ☐ Filtrage par catégorie fonctionne
+
+Tests de Performance:
+  ☐ Page se charge en < 3 secondes
+  ☐ Images optimisées (< 100KB par image)
+  ☐ CSS/JS minifiés
+  ☐ Gzip compression actif
+  ☐ Cache navigateur configuré
+  ☐ Tester avec Google PageSpeed Insights
+
+Tests de Sécurité:
+  ☐ SSL/TLS valide (A+ sur ssllabs.com)
+  ☐ Pas de contenu sensible en clair
+  ☐ Formulaires validés
+  ☐ Pas d'erreurs SQL en visible
+  ☐ JWT tokens sécurisés
+  ☐ Rate limiting actif
+  ☐ CORS correctement configuré
+  ☐ Test avec OWASP ZAP (optionnel)
+
+Tests de Sauvegarde:
+  ☐ Sauvegarde BD programmée (daily)
+  ☐ Sauvegarde des fichiers uploads
+  ☐ Sauvegarde .env (hors versioning)
+  ☐ Plan de récupération défini
+
+Monitoring:
+  ☐ PM2 monitoring actif
+  ☐ Logs de l'application archivés
+  ☐ Alertes d'erreur configurées
+  ☐ Monitoring serveur (RAM, CPU, Disk)
+  ☐ Vérification quotidienne des logs
+
+
+MAINTENANCE EN PRODUCTION
+═════════════════════════════════════════════════════════════════════════════
+
+Quotidien:
+  ☐ Vérifier que le service est actif
+  ☐ Vérifier les logs d'erreur
+  ☐ Vérifier l'utilisation des ressources
+
+Hebdomadaire:
+  ☐ Sauvegarder la base de données
+  ☐ Vérifier les statistiques
+  ☐ Vérifier les messages de contact reçus
+  ☐ Nettoyer les anciens logs
+
+Mensuel:
+  ☐ Vérifier les certificats SSL (expiration)
+  ☐ Mettre à jour npm packages si nécessaire
+  ☐ Revoir les statistiques
+  ☐ Faire une sauvegarde complète
+  ☐ Tester la récupération de sauvegarde
+
+Semestriel:
+  ☐ Vérifier la disponibilité du domaine
+  ☐ Audit de sécurité
+  ☐ Optimisation des performances
+  ☐ Planning des améliorations
+
+Annuel:
+  ☐ Renouvellement SSL/TLS
+  ☐ Renouvellement domaine
+  ☐ Mise à jour des dépendances majeures
+  ☐ Évaluation des améliorations apportées
+
+
+TROUBLESHOOTING EN PRODUCTION
+═════════════════════════════════════════════════════════════════════════════
+
+Problème: Service ne démarre pas
+  ☐ Vérifier PM2 logs: pm2 logs ecom
+  ☐ Vérifier la configuration .env
+  ☐ Vérifier la connexion MySQL
+  ☐ Vérifier les permissions de dossier
+  ☐ Redémarrer le service: pm2 restart ecom
+
+Problème: Erreur de connexion BD
+  ☐ Vérifier que MySQL est démarré
+  ☐ Vérifier les credentials dans .env
+  ☐ Vérifier la connectivité réseau
+  ☐ Vérifier les logs MySQL
+  ☐ Tester la connexion manuellement
+
+Problème: Site lent
+  ☐ Vérifier l'utilisation CPU/RAM
+  ☐ Vérifier les requêtes BD lentes
+  ☐ Vérifier la taille des images
+  ☐ Activer la compression gzip
+  ☐ Configurer un CDN
+
+Problème: Erreurs 502 Bad Gateway
+  ☐ Vérifier que le processus Node est actif
+  ☐ Vérifier la configuration Nginx/Apache
+  ☐ Vérifier les ports
+  ☐ Vérifier les logs applicatifs
+  ☐ Redémarrer le service
+
+Problème: Uploads d'images ne fonctionnent pas
+  ☐ Vérifier les permissions du dossier uploads (755)
+  ☐ Vérifier l'espace disque disponible
+  ☐ Vérifier la limite de taille POST
+  ☐ Vérifier les logs d'erreur
+  ☐ Redémarrer le service
+
+
+DOCUMENTATION À METTRE À JOUR
+═════════════════════════════════════════════════════════════════════════════
+
+  ☐ README.md avec URLs de production
+  ☐ Point de contact support/admin
+  ☐ Procédures d'urgence documentées
+  ☐ Guide de sauvegarde/restauration
+  ☐ Contact pour renouvellement domaine
+  ☐ Contact fournisseur serveur
+  ☐ Accès SSH documenté (en sécurité)
+
+
+CONTACTS & INFORMATIONS IMPORTANTES
+═════════════════════════════════════════════════════════════════════════════
+
+Hébergeur:
+  Nom:          _________________
+  Téléphone:    _________________
+  Email:        _________________
+  Support:      _________________
+
+Domaine:
+  Nom:          _________________
+  Registrar:    _________________
+  Expiration:   _________________
+  Email:        _________________
+
+Base de Données:
+  Host:         _________________
+  User:         _________________
+  Password:     _________________ (sécurisé)
+  Database:     _________________
+
+Certificats SSL:
+  Fournisseur:  _________________
+  Expiration:   _________________
+  Email renew:  _________________
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+✓ À compléter et à cocher au fur et à mesure du déploiement
+
+Dernière mise à jour: ____________________
+Déployé par:          ____________________
+Prêt pour production: ☐ OUI  ☐ NON
+
+═════════════════════════════════════════════════════════════════════════════

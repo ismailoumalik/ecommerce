@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-shopping-bag"></i> AMAN PURE</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/products">Products</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cart"><i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger rounded-pill ms-1 cart-count" style="display:none; font-size:0.75rem;">0</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin"><i class="fas fa-user-shield"></i> Admin</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="text-white py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 100px 0;">
+        <div class="container"><h1 class="display-4 fw-bold">Contact Us</h1><p class="lead">We'd love to hear from you</p></div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <h2 class="display-6 fw-bold mb-4">Send us a Message</h2>
+                    <form id="contactForm">
+                        <div class="mb-3"><label class="form-label">First Name</label><input type="text" class="form-control" name="firstname" required></div>
+                        <div class="mb-3"><label class="form-label">Last Name</label><input type="text" class="form-control" name="lastname" required></div>
+                        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" name="email" required></div>
+                        <div class="mb-3"><label class="form-label">Phone</label><input type="tel" class="form-control" name="phone"></div>
+                        <div class="mb-3"><label class="form-label">Subject</label><input type="text" class="form-control" name="subject" required></div>
+                        <div class="mb-3"><label class="form-label">Message</label><textarea class="form-control" name="message" rows="5" required></textarea></div>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> Send Message</button>
+                    </form>
+                </div>
+                <div class="col-lg-5">
+                    <h2 class="display-6 fw-bold mb-4">Contact Info</h2>
+                    <div class="mb-4"><h5><i class="fas fa-phone"></i> Phone</h5><p>+1 (555) 123-4567</p></div>
+                    <div class="mb-4"><h5><i class="fas fa-envelope"></i> Email</h5><p>info@amanpure.com</p></div>
+                    <div class="mb-4"><h5><i class="fas fa-map-marker-alt"></i> Address</h5><p>123 Business Street<br>New York, NY 10001</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-light py-5"><div class="container"><div class="text-center"><p>&copy; 2025 AMAN PURE. All rights reserved.</p></div></div></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+    document.getElementById('contactForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const data = {
+            firstname: this.firstname.value,
+            lastname: this.lastname.value,
+            email: this.email.value,
+            phone: this.phone.value,
+            subject: this.subject.value,
+            message: this.message.value
+        };
+        try {
+            const res = await fetch('/api/contacts', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+            const result = await res.json();
+            alert(result.status === 'success' ? 'Message sent!' : 'Error: ' + result.message);
+            if (result.status === 'success') this.reset();
+        } catch(err) {
+            alert('Error sending message');
+        }
+    });
+    </script>
+</body>
+</html>
